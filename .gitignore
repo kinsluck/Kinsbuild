@@ -1,0 +1,18 @@
+# 构建中间产物（会自动重建）
+.nsh/
+target/
+
+# 打包产物
+dist/
+dist-win/
+*.iss
+
+# 测试生成的临时截图
+shots/_*.png
+
+# 系统与编辑器
+Thumbs.db
+.DS_Store
+*.log
+node_modules/
+*.tmp
