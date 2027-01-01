@@ -214,3 +214,35 @@ test("每个英雄最上面都多一个「出门装」标签页：守护者之�
   const legacy = buildBlocks(D.champs[0], { perBlock: 12, spareMax: 8, useBuilds: false });
   expect(legacy.some((b) => b.type === "出门装")).toBe(false);
 });
+
+test("加里奥：AP 手订独占流，整块不含坦克件", () => {
+  const galio = D.champs.find((c) => c.s === "galio")!;
+  const blocks = buildBlocks(galio, { perBlock: 12, spareMax: 8 });
+  expect(blocks[0].type).toBe("出门装");
+  const main = blocks.find((b) => b.type !== "出门装")!;
+  expect(main.items.map(Number).join(",")).toBe("6653,3135,3089,4633,3020,4645,3157,3116");
+  // 核心三件套 / 封面 = 法穿棒 + 大帽 + 裂隙制造者
+  expect(coreTrio(galio, { perBlock: 12, spareMax: 8 }).ids.map(Number).join(",")).toBe("3135,3089,4633");
+  expect(coverItems(galio, { perBlock: 12, spareMax: 8 }).map(Number).join(",")).toBe("3135,3089,4633");
+  // 不能混进坦克件（心之钢 / 狂徒 / 无终恨意）
+  for (const tank of [3084, 3083, 2502]) expect(main.items.map(Number).includes(tank)).toBe(false);
+  // 分类：主标签改为法师
+  expect(galio.t[0]).toBe("Mage");
+});
+
+test("英雄分类：纯物理英雄不再挂在「法师」下", () => {
+  for (const slug of ["jhin", "ezreal", "corki", "varus"]) {
+    const ch = D.champs.find((c) => c.s === slug)!;
+    expect(ch.t.includes("Mage")).toBe(false);
+    expect(ch.t[0]).toBe("Marksman");
+  }
+  // 所有标了法师的英雄，都得真的有法系路线（法系 / 混伤底子 / 法系或混伤流派）
+  for (const ch of D.champs) {
+    if (!ch.t.includes("Mage")) continue;
+    const ak = akOf(ch);
+    const arches = ak ? ak.builds.arch.map((a) => a.key) : [];
+    const ok = ch.d === "ap" || ch.d === "hybrid" || arches.includes("ap") || arches.includes("hybrid");
+    if (!ok) console.log("BAD_MAGE", ch.s);
+    expect(ok).toBe(true);
+  }
+});
